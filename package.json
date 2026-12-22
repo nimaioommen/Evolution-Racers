@@ -1,0 +1,28 @@
+{
+  "name": "evolution-racers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cars that learn to drive any track you draw, using a hand-written neural network and genetic algorithm.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.sim.json && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "headless": "node scripts/headless.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1"
+  }
+}

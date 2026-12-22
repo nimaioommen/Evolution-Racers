@@ -1,0 +1,7 @@
+{
+  // Type-checks the simulation with no DOM types available, so any accidental
+  // use of the browser from src/sim is a compile error.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": [] },
+  "include": ["src/sim"]
+}
