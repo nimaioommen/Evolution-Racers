@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Draw a track and watch 100 cars learn to drive it." />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Evolution Racers</title>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Evolution <span>Racers</span></h1>
+      <dl class="timing">
+        <div><dt>Generation</dt><dd id="stat-generation">1</dd></div>
+        <div><dt>Cars alive</dt><dd id="stat-alive">0</dd></div>
+        <div class="best"><dt>Best lap</dt><dd id="stat-best">–</dd></div>
+        <div><dt>Finished last gen</dt><dd id="stat-finished">–</dd></div>
+        <div><dt>Race clock</dt><dd id="stat-clock">0.0s</dd></div>
+      </dl>
+    </header>
+
+    <main>
+      <section class="circuit" aria-label="Circuit">
+        <div class="tracks">
+          <div id="track-list" class="track-list" role="group" aria-label="Choose a track"></div>
+          <button id="draw" class="draw-button" type="button">Draw a track</button>
+        </div>
+
+        <div id="stage" class="stage">
+          <canvas id="track-canvas" role="img" aria-label="Live view of the cars on the track"></canvas>
+        </div>
+
+        <div id="banner" class="banner" role="status" hidden>
+          <p id="banner-text"></p>
+          <label id="width-field" class="width-field">
+            <span>Track width <output id="width-value"></output></span>
+            <input id="width" type="range" step="2" />
+          </label>
+          <button id="banner-action" type="button"></button>
+        </div>
+
+        <div class="controls">
+          <button id="pause" class="pause" type="button">Pause</button>
+          <div class="speeds" role="group" aria-label="Simulation speed">
+            <button type="button" data-speed="1">1x</button>
+            <button type="button" data-speed="5">5x</button>
+            <button type="button" data-speed="20">20x</button>
+          </div>
+          <label class="field" title="Chance of each weight changing. Applies from the next generation.">
+            <span>Mutation rate <output id="mutation-value"></output></span>
+            <input id="mutation" type="range" min="0" max="40" step="1" />
+          </label>
+          <label class="field" title="Applies from the next generation.">
+            <span>Population <output id="population-value"></output></span>
+            <input id="population" type="range" min="20" max="300" step="10" />
+          </label>
+          <label class="field seed" title="The same seed and settings always give the same run. Applies on reset.">
+            <span>Seed</span>
+            <input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric" />
+          </label>
+          <button id="reset" type="button">Reset</button>
+        </div>
+      </section>
+
+      <aside>
+        <section class="panel">
+          <h2>Leading car</h2>
+          <p id="leader-line" class="panel-line"></p>
+          <canvas id="network-canvas" role="img" aria-label="Sensor readings and neural network of the leading car"></canvas>
+          <p class="legend"><i class="line positive"></i>Positive signal <i class="line negative"></i>Negative signal</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Fitness</h2>
+            <button id="chart-toggle" class="quiet" type="button" aria-pressed="false">Show table</button>
+          </div>
+          <div id="fitness-chart" class="chart"></div>
+          <p class="legend"><i class="line best"></i>Best <i class="line mean"></i>Mean</p>
+        </section>
+
+        <section class="panel">
+          <h2>Saved brain</h2>
+          <p id="brain-line" class="panel-line"></p>
+          <div class="brain-actions">
+            <button id="brain-save" type="button">Save best</button>
+            <button id="brain-test" type="button">Test on this track</button>
+            <button id="brain-train" type="button">Train from it</button>
+            <button id="brain-export" type="button">Export file</button>
+            <button id="brain-import" type="button">Import file</button>
+            <input id="brain-file" type="file" accept="application/json,.json" hidden />
+          </div>
+        </section>
+      </aside>
+    </main>
+    <div id="toast" class="toast" role="status"></div>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
