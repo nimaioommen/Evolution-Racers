@@ -24,6 +24,9 @@ export function svg<K extends keyof SVGElementTagNameMap>(
 export const formatLap = (seconds: number | null): string =>
   seconds !== null && Number.isFinite(seconds) ? `${seconds.toFixed(2)}s` : '–';
 
+/** Shows world speed as km/h, taking the 16-unit car to be 5 metres long. */
+export const formatSpeed = (speed: number): string => `${Math.round(Math.abs(speed) * (5 / 16) * 3.6)} km/h`;
+
 /** localStorage that shrugs when storage is blocked or full. */
 export const storage = {
   read(key: string): string | null {

@@ -2,6 +2,7 @@ export const COLOURS = {
   text: '#eef1f4',
   muted: '#9ba4af',
   best: '#9887ef',
+  player: '#f2c230',
   positive: '#338ced',
   negative: '#e76624',
   neutral: '#383d45',
