@@ -16,6 +16,10 @@ export class Car {
   x: number;
   y: number;
   heading: number;
+  /** Pose before the latest step, so drawing can glide between fixed steps. */
+  previousX: number;
+  previousY: number;
+  previousHeading: number;
   speed = 0;
   steering = 0;
   throttle = 0;
@@ -26,9 +30,10 @@ export class Car {
   maxProgress = 0;
   laps = 0;
   bestLap = Infinity;
-  private lapStart = 0;
+  /** When the car last crossed the line: its finishing time once finished. */
+  lapStart = 0;
+  protected arc = 0;
   private segment = 0;
-  private arc = 0;
   private checkpointTime = 0;
   private checkpointProgress = 0;
 
@@ -38,32 +43,51 @@ export class Car {
     this.x = start.x;
     this.y = start.y;
     this.heading = track.startHeading;
+    this.previousX = this.x;
+    this.previousY = this.y;
+    this.previousHeading = this.heading;
     this.sense(track);
   }
 
   /** One fixed timestep. `time` is the race clock at the end of the step. */
   step(track: Track, time: number): void {
+    this.previousX = this.x;
+    this.previousY = this.y;
+    this.previousHeading = this.heading;
     if (this.status !== 'racing') return;
-    forward(this.genome, this.net);
-    this.drive(this.net.outputs[0]!, this.net.outputs[1]!);
+    this.control(time);
     this.track(track, time);
     if (this.collides(track)) {
-      this.status = 'crashed';
+      this.crash(track, time);
       return;
     }
     if (this.laps >= RACE.targetLaps) {
       this.status = 'finished';
       return;
     }
-    if (time - this.checkpointTime >= RACE.stallWindow) {
-      if (this.maxProgress - this.checkpointProgress < RACE.stallDistance) {
-        this.status = 'stalled';
-        return;
-      }
-      this.checkpointTime = time;
-      this.checkpointProgress = this.maxProgress;
+    if (this.hasStalled(time)) {
+      this.status = 'stalled';
+      return;
     }
     this.sense(track);
+  }
+
+  /** Decides the controls for this step and applies them. */
+  protected control(_time: number): void {
+    forward(this.genome, this.net);
+    this.drive(this.net.outputs[0]!, this.net.outputs[1]!);
+  }
+
+  protected crash(_track: Track, _time: number): void {
+    this.status = 'crashed';
+  }
+
+  protected hasStalled(time: number): boolean {
+    if (time - this.checkpointTime < RACE.stallWindow) return false;
+    if (this.maxProgress - this.checkpointProgress < RACE.stallDistance) return true;
+    this.checkpointTime = time;
+    this.checkpointProgress = this.maxProgress;
+    return false;
   }
 
   /** Moves the car. Both controls run from -1 to 1 (left/right, brake/accelerate). */

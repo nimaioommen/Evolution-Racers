@@ -14,9 +14,11 @@
     "typecheck": "tsc -p tsconfig.sim.json && tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "headless": "node scripts/headless.ts"
+    "headless": "node scripts/headless.ts",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",

@@ -3,12 +3,12 @@ import { buildTrack, type Track } from '../sim/track.ts';
 import type { Sketch, TrackView } from './trackView.ts';
 
 interface Handlers {
+  /** Name for the next accepted track. */
+  nextName(): string;
   onTrack(track: Track, points: readonly Point[]): void;
   /** Called with a message on rejection, or null when a new stroke starts. */
   onProblem(message: string | null): void;
 }
-
-const NAME = 'My track';
 
 /** Turns pointer strokes on the canvas into a track. */
 export class TrackDrawing {
@@ -66,28 +66,12 @@ export class TrackDrawing {
   }
 
   private finish(): void {
-    const result = buildTrack(NAME, this.points, this.sketch.halfWidth);
+    const result = buildTrack(this.handlers.nextName(), this.points, this.sketch.halfWidth);
     if (result.ok) {
       this.handlers.onTrack(result.track, this.points);
     } else {
       this.sketch = { ...this.sketch, rejected: true, at: result.at, closing: false };
       this.handlers.onProblem(result.message);
     }
-  }
-}
-
-/** The drawn track, saved so it survives a reload. */
-export function serialiseDrawing(points: readonly Point[], halfWidth: number): string {
-  return JSON.stringify({ halfWidth, points: points.map((p) => [Math.round(p.x), Math.round(p.y)]) });
-}
-
-export function parseDrawing(text: string | null): Track | null {
-  if (!text) return null;
-  try {
-    const data = JSON.parse(text) as { halfWidth: number; points: [number, number][] };
-    const result = buildTrack(NAME, data.points.map(([x, y]) => ({ x, y })), Number(data.halfWidth));
-    return result.ok ? result.track : null;
-  } catch {
-    return null;
   }
 }
