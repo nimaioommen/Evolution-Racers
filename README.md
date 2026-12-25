@@ -1,8 +1,8 @@
 # Evolution Racers
 
-Draw a race track and watch 100 cars teach themselves to drive it. Each car is steered by a tiny neural network, and a genetic algorithm breeds better drivers every generation. Both are written from scratch in TypeScript, with no machine learning libraries and no backend.
+Draw a race track and watch 100 cars teach themselves to drive it. Each car is steered by a tiny neural network, and a genetic algorithm breeds better drivers every generation. Both are written from scratch in TypeScript, with no machine learning libraries and no backend. Once they are good enough, race the best one yourself.
 
-![The dashboard: cars on Ridge Circuit, the leading car's sensors and network, and the fitness graph](docs/screenshot.png)
+![The dashboard: cars on Harbour Loop with the best lap's racing line, the leading car's sensors and network, and the fitness graph](docs/screenshot.png)
 
 ## Run it
 
@@ -24,17 +24,20 @@ Then open <http://localhost:5173/Evolution-Racers/>.
 | `npm run headless` | Trains on all three presets with no browser and prints the results |
 | `npm run build` | Type-checks and builds the site into `dist/` |
 | `npm run preview` | Serves the built site locally |
+| `npm run test:e2e` | Runs the browser tests against the built site. Needs `npm run build` and `npx playwright install` first |
 
 ## Using it
 
-- **Draw a track:** press "Draw a track", drag one loop and finish where you started. Cars race in the direction you draw. If the track won't work, the message says why and a red ring marks the spot. Changing the width retries the same drawing.
+- **Draw a track:** press "Draw a track", drag one loop and finish where you started. Cars race in the direction you draw. If the track won't work, the message says why and a red ring marks the spot. Changing the width retries the same drawing. Your tracks are kept in your browser.
+- **Race the best car:** drive against it over 3 laps with the arrow keys or WASD, or on-screen buttons on a touch screen. Easy pace runs the whole race at 60% speed, for both cars. A car from about generation 7 is beatable; a well-trained one is not easy.
+- **Racing line:** the fastest lap so far, brighter where the car is faster.
 - **Speed:** 1x, 5x or 20x. This only changes how many steps run per frame, so it never changes the result. A slow computer may not reach 20x.
 - **Mutation rate and population:** apply from the next generation.
 - **Seed:** the same seed, track and settings always give the same run. Applies when you press Reset.
 - **Saved brain:** "Save best" keeps the best driver in your browser. Pick another track and press "Test on this track" to see if it copes somewhere new, or "Train from it" to carry on evolving from it. You can export it to a file and import it again.
-- Changing track restarts evolution, so save the best brain first if you want to keep it.
+- Each track keeps its own training while the page is open. Reloading the page starts again, so save the best brain first if you want to keep it.
 
-Space pauses, and Escape cancels drawing.
+Space pauses. Escape cancels drawing or leaves a race or test.
 
 ## How it works
 
@@ -55,6 +58,10 @@ Each neuron multiplies its inputs by its weights, adds them up with a bias, and 
 Progress is tracked as a running total that goes down when a car reverses, and only a new furthest point scores. Driving backwards, repeating a stretch or shuffling over the start line earns nothing.
 
 A car is out if any part of its body touches a wall, or if it gains less than 60 units of new track in 2 seconds.
+
+### Racing a person
+
+Your car has the same engine, brakes and grip as the evolved cars. To make it drivable with keys, it gets three kinds of help: walls slow it down instead of ending its race, its turning speed is capped, and it straightens up slightly when you let go of the steering.
 
 ### Evolution
 
@@ -97,11 +104,12 @@ The best score never falls, because the best cars are replayed unchanged on an i
 src/sim/      The simulation. No browser code, checked by tsconfig.sim.json
 src/ui/       Drawing, dashboard and controls. Only reads the simulation
 scripts/      Headless training
-tests/        Collision, sensors, progress, track rules, genetics and learning
+tests/        Collision, sensors, progress, track rules, genetics, racing and learning
+e2e/          The whole app in Chromium, Firefox and WebKit (Safari's engine)
 ```
 
 The simulation always advances in steps of 1/60 second and takes all its randomness from one seeded generator.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs the tests, build and headless training on every pull request, and deploys to GitHub Pages on every push to `main`. In the repository, set **Settings > Pages > Source** to **GitHub Actions** once. If you rename the repository, change `base` in `vite.config.ts` to match.
+`.github/workflows/deploy.yml` runs the tests, browser tests, build and headless training on every pull request, and deploys to GitHub Pages on every push to `main`. In the repository, set **Settings > Pages > Source** to **GitHub Actions** once. If you rename the repository, change `base` in `vite.config.ts` to match.
