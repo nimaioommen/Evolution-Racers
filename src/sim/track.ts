@@ -106,6 +106,19 @@ export class Track {
     return { index: bestIndex, s: s >= this.length ? 0 : s, offset: Math.sqrt(best) };
   }
 
+  /** Position and direction of travel on the centreline at arc length `s`. */
+  poseAt(s: number): Point & { heading: number } {
+    const n = this.centre.length;
+    // Samples are almost evenly spaced, so start from the obvious guess.
+    let i = Math.max(0, Math.min(n - 1, Math.floor((s / this.length) * n)));
+    while (i > 0 && this.arc[i]! > s) i--;
+    while (i < n - 1 && this.arc[i + 1]! <= s) i++;
+    const a = this.centre[i]!;
+    const b = this.centre[(i + 1) % n]!;
+    const t = (s - this.arc[i]!) / (this.arc[i + 1]! - this.arc[i]!);
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, heading: Math.atan2(b.y - a.y, b.x - a.x) };
+  }
+
   /** Signed shortest way round from arc position `from` to `to`. */
   arcDelta(from: number, to: number): number {
     let d = to - from;
