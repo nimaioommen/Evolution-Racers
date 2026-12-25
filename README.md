@@ -2,9 +2,11 @@
 
 Draw a race track and watch 100 cars teach themselves to drive it. Each car is steered by a tiny neural network, and a genetic algorithm breeds better drivers every generation. Both are written from scratch in TypeScript, with no machine learning libraries and no backend. Once they are good enough, race the best one yourself.
 
+**[Play it in your browser](https://nimaioommen.github.io/Evolution-Racers/)**
+
 ![The dashboard: cars on Harbour Loop with the best lap's racing line, the leading car's sensors and network, and the fitness graph](docs/screenshot.png)
 
-## Run it
+## Run it on your own computer
 
 You need [Node.js](https://nodejs.org) 22.18 or newer.
 
