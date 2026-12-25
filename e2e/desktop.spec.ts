@@ -1,12 +1,13 @@
 import { readFile } from 'node:fs/promises';
-import { draw, expect, finishGenerations, ring, test, timing } from './app.ts';
+import { draw, expect, finishGenerations, ring, skip, test, timing } from './app.ts';
 
 test('trains, and keeps each track\'s progress when switching', async ({ app }) => {
   await finishGenerations(app, 2);
   await app.getByRole('button', { name: /Serpent Pass/ }).click();
   await expect(timing(app, 'Generation')).toHaveText('1');
   await app.getByRole('button', { name: /Harbour Loop/ }).click();
-  expect(Number(await timing(app, 'Generation').textContent())).toBeGreaterThan(2);
+  // The strip is redrawn on the next frame, so wait for it rather than reading it once.
+  await expect.poll(async () => Number(await timing(app, 'Generation').textContent()), { timeout: 2000 }).toBeGreaterThan(2);
   await app.getByRole('button', { name: 'Table' }).click();
   expect(await app.locator('#history-chart tbody tr').count()).toBeGreaterThan(1);
 });
@@ -89,7 +90,7 @@ test('races the player against the best car to a result', async ({ page }) => {
   await page.clock.runFor(1500);
   expect(Number.parseFloat((await timing(page, 'Race clock').textContent())!)).toBeGreaterThan(1);
   const again = page.getByRole('button', { name: 'Race again' });
-  for (let i = 0; i < 40 && !await again.isVisible(); i++) await page.clock.runFor(2000);
+  for (let i = 0; i < 80 && !await again.isVisible(); i++) await skip(page, 1);
   await expect(page.locator('#message-title')).toHaveText(/You win|Beaten by/);
   await again.click();
   await page.clock.runFor(100);

@@ -44,3 +44,12 @@ export function ring(rx: number, ry: number): [number, number][] {
     return [600 + rx * Math.cos(a), 360 + ry * Math.sin(a)];
   });
 }
+
+/**
+ * Moves a fake clock on in tenths of a second, the longest gap between frames
+ * the app will simulate in full. Every physics step still runs, but far fewer
+ * frames are drawn, which matters on machines with no graphics card.
+ */
+export async function skip(page: Page, seconds: number): Promise<void> {
+  for (let i = 0; i < seconds * 10; i++) await page.clock.fastForward(100);
+}
