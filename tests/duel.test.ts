@@ -34,20 +34,32 @@ describe('poseAt', () => {
 });
 
 describe('a player car', () => {
-  it('goes back to the centreline after a crash, losing time but not progress', () => {
+  it('scrapes along a wall, losing speed but staying in the race', () => {
     const player = new PlayerCar(track);
+    player.input.steering = -1; // straight into the outside wall
     player.input.throttle = 1;
     let time = 0;
-    while (player.crashes === 0) player.step(track, (time += DT)); // straight on at the first bend
+    let fastest = 0;
+    while (player.scrapes === 0) {
+      fastest = Math.max(fastest, player.speed);
+      player.step(track, (time += DT));
+    }
     expect(player.status).toBe('racing');
-    expect(player.speed).toBe(0);
-    expect(track.project(player.x, player.y).offset).toBeLessThan(0.01);
-    expect(player.maxProgress).toBeGreaterThan(300);
-    const { x } = player;
-    player.step(track, (time += DT));
-    expect(player.x).toBe(x); // still waiting
-    for (let i = 0; i < 60; i++) player.step(track, (time += DT));
-    expect(player.speed).toBeGreaterThan(0);
+    expect(player.speed).toBeLessThan(fastest * 0.6);
+    expect(player.collides(track)).toBe(false);
+    expect(track.project(player.x, player.y).offset).toBeGreaterThan(15); // still beside that wall
+  });
+
+  it.each([0, 1, 2])('can always get going again after a wall on preset %i', (i) => {
+    const preset = presetTrack(i);
+    const player = new PlayerCar(preset);
+    player.input.throttle = 1; // never lifts, never steers
+    for (let t = DT; t < 60; t += DT) {
+      player.step(preset, t);
+      expect(player.collides(preset)).toBe(false);
+    }
+    expect(player.scrapes).toBeGreaterThan(3);
+    expect(player.maxProgress).toBeGreaterThan(preset.length * 0.75); // slow, but never stuck
   });
 
   it('is never removed for standing still', () => {
